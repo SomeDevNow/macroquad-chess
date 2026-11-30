@@ -1,5 +1,6 @@
 
-use crate::utils::quad::*;
+use crate::utils::spritesheet::Spritesheet;
+use crate::utils::quad::Quad;
 use macroquad::prelude::*;
 
 const GRID_SPACE: Vec2 = Vec2::new(0.0,0.0);
@@ -7,17 +8,20 @@ const GRID_OFFSET: Vec2 = Vec2::new(192.0, 52.0);
 const GRID_SIZE: f32 = 32.0;
 const GRID_SCALE: f32 = 1.0;
 const GRID_COLOR_1: Color = Color::from_hex(0xe0d3c8);
-const GRID_COLOR_2: Color = Color::from_hex(0x452b3f);
+const GRID_COLOR_2: Color = Color::from_hex(0x8a5865);
 
-#[derive(Default)]
 pub struct GameHandler { 
-
+    spritesheet_texture: Texture2D,
+    spritesheet_vec: Vec<Quad>,
 }
 
 impl GameHandler {
     pub fn new() -> Self {
+        let spritesheet_texture = Texture2D::from_file_with_format(include_bytes!("../assets/graphics/spritesheet.png"), Some(ImageFormat::Png));
+        let spritesheet_vec = Spritesheet::create(spritesheet_texture.clone(), Vec2::new(24.0, 24.0));
         return Self { 
-
+            spritesheet_texture,
+            spritesheet_vec,
         };
     }
 
@@ -37,5 +41,6 @@ impl GameHandler {
                 );
             }
         }
+
     }
 }

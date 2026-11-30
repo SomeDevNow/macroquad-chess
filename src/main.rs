@@ -1,6 +1,7 @@
 
 mod game_handler;
 mod utils;
+mod chess_engine;
 use game_handler::GameHandler;
 use macroquad::prelude::*;
 
