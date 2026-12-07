@@ -43,7 +43,7 @@ async fn main() {
 
             if is_key_pressed(KeyCode::F) { fullscreen = if fullscreen {false} else {true}; set_fullscreen(fullscreen); }
 
-            if is_key_pressed(KeyCode::Escape) { break; }            
+            if is_key_pressed(KeyCode::Escape) { break; }
         }
 
         let w = WINDOW_WIDTH as f32;
