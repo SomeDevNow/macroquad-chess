@@ -1,10 +1,8 @@
 
 use crate::chess_engine::piece::*;
 
-struct Logic {
+pub struct Logic;
     
-}
-
 impl Logic {
     
 }
