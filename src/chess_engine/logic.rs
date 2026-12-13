@@ -50,8 +50,8 @@ impl Logic {
         let mut pos_vec: Vec<Vec2> = Vec::new();
 
         for i in 0..8 {
-            pos_vec.push(Vec2::new(pos.x, i as f32));
-            pos_vec.push(Vec2::new(i as f32, pos.y));
+            if i as f32 != pos.y { pos_vec.push(Vec2::new(pos.x, i as f32)); }
+            if i as f32 != pos.x { pos_vec.push(Vec2::new(i as f32, pos.y)); }
         }
 
         return pos_vec;
