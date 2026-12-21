@@ -1,18 +1,18 @@
 
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum PieceColor {
-    WHITE = 0,
-    BLACK = 10,
+    White = 0,
+    Black = 10,
 }
 
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum PieceKind {
-    PAWN = 1,
-    KNIGHT,
-    BISHOP,
-    ROOK,
-    QUEEN,
-    KING,
+    Pawn = 1,
+    Knight,
+    Bishop,
+    Rook,
+    Queen,
+    King,
 }
 
 #[derive(Copy, Clone, PartialEq, Eq)]

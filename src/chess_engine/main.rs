@@ -31,10 +31,10 @@ impl ChessEngine {
         let mut start_grid: [[Option<Piece>; 8]; 8] = [[None; 8]; 8];
 
         for i in 0..8 {
-            start_grid[1][i] = Some(Piece::new(PieceColor::BLACK, PieceKind::PAWN));
-            start_grid[6][i] = Some(Piece::new(PieceColor::WHITE, PieceKind::PAWN));
-            start_grid[0][i] = Self::set_start_row(PieceColor::BLACK, i);
-            start_grid[7][i] = Self::set_start_row(PieceColor::WHITE, i);
+            start_grid[1][i] = Some(Piece::new(PieceColor::Black, PieceKind::Pawn));
+            start_grid[6][i] = Some(Piece::new(PieceColor::White, PieceKind::Pawn));
+            start_grid[0][i] = Self::set_start_row(PieceColor::Black, i);
+            start_grid[7][i] = Self::set_start_row(PieceColor::White, i);
         }
 
         return start_grid;
@@ -42,11 +42,11 @@ impl ChessEngine {
 
     fn set_start_row(color: PieceColor, index: usize) -> Option<Piece> {
         match index {
-            0 | 7 => return Some(Piece::new(color, PieceKind::ROOK)),
-            1 | 6 => return Some(Piece::new(color, PieceKind::KNIGHT)),
-            2 | 5 => return Some(Piece::new(color, PieceKind::BISHOP)),
-            3 => return Some(Piece::new(color, PieceKind::QUEEN)),
-            4 => return Some(Piece::new(color, PieceKind::KING)),
+            0 | 7 => return Some(Piece::new(color, PieceKind::Rook)),
+            1 | 6 => return Some(Piece::new(color, PieceKind::Knight)),
+            2 | 5 => return Some(Piece::new(color, PieceKind::Bishop)),
+            3 => return Some(Piece::new(color, PieceKind::Queen)),
+            4 => return Some(Piece::new(color, PieceKind::King)),
             _ => return None,
         }
     }
