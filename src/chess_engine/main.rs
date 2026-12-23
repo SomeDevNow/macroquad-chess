@@ -15,6 +15,7 @@ const LOGIC_GRID_COLOR_2: Color = Color::from_hex(0x2c5e3b);
 pub struct ChessEngine {
     grid_data: [[Option<Piece>; 8]; 8],
     logic_grid: [[bool; 8]; 8],
+    click_piece: Option<(Piece, Vec2)>,
     spritesheet: Vec<Quad>,
 }
 
@@ -23,6 +24,7 @@ impl ChessEngine {
         return Self {
             grid_data: Self::create_new_grid(),
             logic_grid: [[false; 8]; 8],
+            click_piece: None,
             spritesheet: spritesheet,
         };
     }
@@ -51,7 +53,43 @@ impl ChessEngine {
         }
     }
 
-    pub fn update(&mut self) {}
+    pub fn update(&mut self, scale: f32, pillar_x: f32, pillar_y: f32) {
+        if is_mouse_button_pressed(MouseButton::Left) {         
+            let mut mouse_pos = mouse_position();
+            mouse_pos.0 = (mouse_pos.0 - pillar_x) / scale;
+            mouse_pos.1 = (mouse_pos.1 - pillar_y) / scale;
+            mouse_pos.0 -= 196.0;
+            mouse_pos.1 -= 56.0;
+
+            if mouse_pos.0 >= 0.0 && mouse_pos.1 >= 0.0 && mouse_pos.0 <= 256.0 && mouse_pos.1 <= 256.0 {
+                let mouse_grid = ((mouse_pos.0/32.0).floor(), (mouse_pos.1/32.0).floor());           
+                
+                if let Some(piece) = self.grid_data[mouse_grid.1 as usize][mouse_grid.0 as usize] {
+                    self.logic_grid = Self::clear_logic_grid();
+                    
+                    self.click_piece = Some((piece, Vec2::new(mouse_grid.0, mouse_grid.1)));
+                    let logic_pos_vec = Logic::get_legal_move(self.grid_data, Vec2::new(mouse_grid.0, mouse_grid.1));
+    
+                    for pos in logic_pos_vec.iter() {
+                        self.logic_grid[pos.y as usize][pos.x as usize] = true;
+                    }
+                }
+            
+                for i in 0..8 {
+                    for j in 0..8 {
+                        if self.logic_grid[i][j] && mouse_grid.1 == i as f32 && mouse_grid.0 == j as f32 {
+                            if let Some(click_piece) = self.click_piece {
+                                self.grid_data[click_piece.1.y as usize][click_piece.1.x as usize] = None;
+                                self.grid_data[i][j] = Some(click_piece.0.clone());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fn clear_logic_grid() -> [[bool; 8]; 8] { return [[false; 8]; 8]; }
 
     pub fn draw(&self) {
         Self::draw_logic_grids(&self);
@@ -79,8 +117,8 @@ impl ChessEngine {
 
                 if current_grid == true {
                     draw_rectangle(
-                        GRID_OFFSET.x + GRID_SCALE * ((GRID_SPACE.x + GRID_SIZE) * i as f32),
-                        GRID_OFFSET.y + GRID_SCALE * ((GRID_SPACE.y + GRID_SIZE) * j as f32),
+                        GRID_OFFSET.x + GRID_SCALE * ((GRID_SPACE.x + GRID_SIZE) * j as f32),
+                        GRID_OFFSET.y + GRID_SCALE * ((GRID_SPACE.y + GRID_SIZE) * i as f32),
                         GRID_SCALE * GRID_SIZE,
                         GRID_SCALE * GRID_SIZE,
                         if (i + j) % 2 == 0 {

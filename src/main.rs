@@ -38,17 +38,19 @@ async fn main() {
     let mut game_handler = GameHandler::new();
 
     loop {
+        let w = WINDOW_WIDTH as f32;
+        let h = WINDOW_HEIGHT as f32;
+        let scale = f32::min(screen_width() / w, screen_height() / h);
+        let pillar_x = (screen_width() - (w*scale)) * 0.5;
+        let pillar_y = (screen_height() - (h*scale)) * 0.5;
+
         {  // do update logic here
-            game_handler.update();
+            game_handler.update(scale, pillar_x, pillar_y);
 
             if is_key_pressed(KeyCode::F) { fullscreen = if fullscreen {false} else {true}; set_fullscreen(fullscreen); }
 
             if is_key_pressed(KeyCode::Escape) { break; }
         }
-
-        let w = WINDOW_WIDTH as f32;
-        let h = WINDOW_HEIGHT as f32;
-        let scale = f32::min(screen_width() / w, screen_height() / h);
 
         set_camera(&render_target_cam);
         clear_background(BACKGROUND_COLOR);

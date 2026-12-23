@@ -148,6 +148,48 @@ impl Logic {
 
     fn check_boundaries(grid_data: [[Option<Piece>; 8]; 8], pos: Vec2) -> bool {
         let boundary_check = !(pos.x < 0.0 || pos.x >= 8.0 || pos.y < 0.0 || pos.y >= 8.0);
-        return boundary_check;
+        let mut friendly_fire_check: bool = true;
+
+        if boundary_check { 
+            if let Some(piece) = grid_data[pos.y as usize][pos.x as usize] {
+                match piece.kind {
+                    PieceKind::Pawn | PieceKind::King | PieceKind::Knight => {
+                                            
+                    }
+                    _ => {
+                        
+                    }
+                }
+            }
+        }
+        
+        return boundary_check && friendly_fire_check;
+    }
+
+    fn check_for_check(grid_data: [[Option<Piece>; 8]; 8], pos: Vec2) -> bool {
+        let mut is_in_check: bool = false;
+
+        if let Some(piece) = grid_data[pos.y as usize][pos.x as usize] {       
+            let mut self_king_pos: Vec2 = Vec2::new(0.0, 0.0);
+            for i in 0..8{
+                for j in 0..8 {
+                    let i_usize = i as usize;
+                    let j_usize = j as usize;
+
+                    if let Some(current_piece) = grid_data[i_usize][j_usize] {
+                        if current_piece.kind == PieceKind::King && current_piece.color == piece.color {
+                            self_king_pos = Vec2::new(j as f32, i as f32);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            let new_grid = grid_data.clone();
+            new_grid[pos.y as usize][pos.x as usize] == None;
+            
+        }
+
+        return is_in_check;
     }
 }

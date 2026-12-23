@@ -32,8 +32,8 @@ impl GameHandler {
         };
     }
 
-    pub fn update(&mut self) {
-        self.chess_engine.update();
+    pub fn update(&mut self, scale:f32, pillar_x: f32, pillar_y: f32) {
+        self.chess_engine.update(scale, pillar_x, pillar_y);
     }
 
     pub fn draw(&self) {
