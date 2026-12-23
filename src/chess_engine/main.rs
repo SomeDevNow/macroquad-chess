@@ -16,6 +16,7 @@ pub struct ChessEngine {
     grid_data: [[Option<Piece>; 8]; 8],
     logic_grid: [[bool; 8]; 8],
     click_piece: Option<(Piece, Vec2)>,
+    current_turn: PieceColor,
     spritesheet: Vec<Quad>,
 }
 
@@ -25,6 +26,7 @@ impl ChessEngine {
             grid_data: Self::create_new_grid(),
             logic_grid: [[false; 8]; 8],
             click_piece: None,
+            current_turn: PieceColor::White,
             spritesheet: spritesheet,
         };
     }
@@ -65,22 +67,27 @@ impl ChessEngine {
                 let mouse_grid = ((mouse_pos.0/32.0).floor(), (mouse_pos.1/32.0).floor());           
                 
                 if let Some(piece) = self.grid_data[mouse_grid.1 as usize][mouse_grid.0 as usize] {
-                    self.logic_grid = Self::clear_logic_grid();
-                    
-                    self.click_piece = Some((piece, Vec2::new(mouse_grid.0, mouse_grid.1)));
-                    let logic_pos_vec = Logic::get_legal_move(self.grid_data, Vec2::new(mouse_grid.0, mouse_grid.1));
-    
-                    for pos in logic_pos_vec.iter() {
-                        self.logic_grid[pos.y as usize][pos.x as usize] = true;
+                    if piece.color == self.current_turn {
+                        self.logic_grid = Self::clear_logic_grid();
+                        
+                        self.click_piece = Some((piece, Vec2::new(mouse_grid.0, mouse_grid.1)));
+                        let logic_pos_vec = Logic::get_legal_move(self.grid_data, Vec2::new(mouse_grid.0, mouse_grid.1));
+        
+                        for pos in logic_pos_vec.iter() {
+                            self.logic_grid[pos.y as usize][pos.x as usize] = true;
+                        }
                     }
-                }
-            
+                }          
                 for i in 0..8 {
                     for j in 0..8 {
                         if self.logic_grid[i][j] && mouse_grid.1 == i as f32 && mouse_grid.0 == j as f32 {
                             if let Some(click_piece) = self.click_piece {
                                 self.grid_data[click_piece.1.y as usize][click_piece.1.x as usize] = None;
                                 self.grid_data[i][j] = Some(click_piece.0.clone());
+        
+                                self.logic_grid = Self::clear_logic_grid();
+                                self.current_turn = if self.current_turn == PieceColor::White { PieceColor::Black } else { PieceColor::White };
+                                break;
                             }
                         }
                     }
