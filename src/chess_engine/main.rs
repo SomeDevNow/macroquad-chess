@@ -4,6 +4,7 @@ use crate::utils::quad::Quad;
 use crate::chess_engine::logic::Logic;
 
 use macroquad::prelude::*;
+use std::collections::HashMap;
 
 const GRID_SPACE: Vec2 = Vec2::new(0.0, 0.0);
 const GRID_OFFSET: Vec2 = Vec2::new(192.0, 52.0);
@@ -15,6 +16,7 @@ const LOGIC_GRID_COLOR_2: Color = Color::from_hex(0x2c5e3b);
 pub struct ChessEngine {
     grid_data: [[Option<Piece>; 8]; 8],
     logic_grid: [[bool; 8]; 8],
+    remove_hashmap: HashMap<IVec2, Vec2>,
     click_piece: Option<(Piece, Vec2)>,
     current_turn: PieceColor,
     spritesheet: Vec<Quad>,
@@ -25,6 +27,7 @@ impl ChessEngine {
         return Self {
             grid_data: Self::create_new_grid(),
             logic_grid: [[false; 8]; 8],
+            remove_hashmap: HashMap::new(),
             click_piece: None,
             current_turn: PieceColor::White,
             spritesheet: spritesheet,
@@ -63,18 +66,23 @@ impl ChessEngine {
             mouse_pos.0 -= 196.0;
             mouse_pos.1 -= 56.0;
 
-            if mouse_pos.0 >= 0.0 && mouse_pos.1 >= 0.0 && mouse_pos.0 <= 256.0 && mouse_pos.1 <= 256.0 {
+            if mouse_pos.0 >= 0.0 && mouse_pos.1 >= 0.0 && mouse_pos.0 < 256.0 && mouse_pos.1 < 256.0 {
                 let mouse_grid = ((mouse_pos.0/32.0).floor(), (mouse_pos.1/32.0).floor());           
                 
                 if let Some(piece) = self.grid_data[mouse_grid.1 as usize][mouse_grid.0 as usize] {
                     if piece.color == self.current_turn {
                         self.logic_grid = Self::clear_logic_grid();
+                        self.remove_hashmap = HashMap::new();
                         
                         self.click_piece = Some((piece, Vec2::new(mouse_grid.0, mouse_grid.1)));
-                        let logic_pos_vec = Logic::get_legal_move(self.grid_data, Vec2::new(mouse_grid.0, mouse_grid.1));
+                        let (logic_pos_vec, logic_rem_vec) = Logic::get_legal_move(self.grid_data, Vec2::new(mouse_grid.0, mouse_grid.1));
         
                         for pos in logic_pos_vec.iter() {
                             self.logic_grid[pos.y as usize][pos.x as usize] = true;
+                        }
+
+                        for i in 0..logic_rem_vec.len() {
+                            self.remove_hashmap.insert(logic_pos_vec[i+1].as_ivec2(), logic_rem_vec[i]);
                         }
                     }
                 }          
@@ -87,6 +95,13 @@ impl ChessEngine {
         
                                 self.logic_grid = Self::clear_logic_grid();
                                 self.current_turn = if self.current_turn == PieceColor::White { PieceColor::Black } else { PieceColor::White };
+
+                                if let Some(&piece) = self.remove_hashmap.get(&IVec2::new(j as i32, i as i32)) {
+                                    self.grid_data[piece.y as usize][piece.x as usize] = None; 
+                                }
+                                
+                                self.remove_hashmap = HashMap::new();
+
                                 break;
                             }
                         }

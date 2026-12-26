@@ -6,9 +6,10 @@ use macroquad::prelude::*;
 pub struct Logic;
     
 impl Logic {
-    pub fn get_legal_move(grid_data: [[Option<Piece>; 8]; 8], pos: Vec2) -> Vec<Vec2> {
+    pub fn get_legal_move(grid_data: [[Option<Piece>; 8]; 8], pos: Vec2) -> (Vec<Vec2>, Vec<Vec2>) {
         if let Some(piece) = grid_data[pos.y as usize][pos.x as usize] {
             let mut pos_vec: Vec<Vec2> = Vec::new();
+            let mut rem_vec: Vec<Vec2> = Vec::new();
     
             match piece.kind {
                 PieceKind::Bishop => {
@@ -42,8 +43,18 @@ impl Logic {
                             if Self::check_boundaries(grid_data, Vec2::new(pos.x, pos.y - 1.0)) { pos_vec.push(Vec2::new(pos.x, pos.y - 1.0)); }
     
                             // add grid checking for taking but remove later unless take or en pessant
-                            if Self::check_boundaries(grid_data, Vec2::new(pos.x - 1.0, pos.y - 1.0)) { pos_vec.push(Vec2::new(pos.x - 1.0, pos.y - 1.0)); }
-                            if Self::check_boundaries(grid_data, Vec2::new(pos.x + 1.0, pos.y - 1.0)) { pos_vec.push(Vec2::new(pos.x + 1.0, pos.y - 1.0)); }
+                            if Self::check_boundaries(grid_data, Vec2::new(pos.x - 1.0, pos.y - 1.0)) && Self::pawn_take_check(grid_data, Vec2::new(pos.x - 1.0, pos.y - 1.0), piece.color).0 {
+                                 pos_vec.push(Vec2::new(pos.x - 1.0, pos.y - 1.0));
+                                 if Self::pawn_take_check(grid_data, Vec2::new(pos.x - 1.0, pos.y - 1.0), piece.color).1 {
+                                     rem_vec.push(Vec2::new(pos.x - 1.0, pos.y));
+                                 }
+                            }
+                            if Self::check_boundaries(grid_data, Vec2::new(pos.x + 1.0, pos.y - 1.0)) && Self::pawn_take_check(grid_data, Vec2::new(pos.x + 1.0, pos.y - 1.0), piece.color).0 {
+                                 pos_vec.push(Vec2::new(pos.x + 1.0, pos.y - 1.0));
+                                 if Self::pawn_take_check(grid_data, Vec2::new(pos.x + 1.0, pos.y - 1.0), piece.color).1 {
+                                     rem_vec.push(Vec2::new(pos.x + 1.0, pos.y));
+                                 }
+                            }
                         }
                         PieceColor::Black => {
                             if pos.y == 1.0 {
@@ -52,17 +63,27 @@ impl Logic {
                             if Self::check_boundaries(grid_data, Vec2::new(pos.x, pos.y + 1.0)) { pos_vec.push(Vec2::new(pos.x, pos.y + 1.0)); }
     
                             // add grid checking for taking but remove later unless take or en pessant
-                            if Self::check_boundaries(grid_data, Vec2::new(pos.x - 1.0, pos.y + 1.0)) { pos_vec.push(Vec2::new(pos.x - 1.0, pos.y + 1.0)); }
-                            if Self::check_boundaries(grid_data, Vec2::new(pos.x + 1.0, pos.y + 1.0)) { pos_vec.push(Vec2::new(pos.x + 1.0, pos.y + 1.0)); }
+                            if Self::check_boundaries(grid_data, Vec2::new(pos.x - 1.0, pos.y + 1.0)) && Self::pawn_take_check(grid_data, Vec2::new(pos.x - 1.0, pos.y + 1.0), piece.color).0 {
+                                 pos_vec.push(Vec2::new(pos.x - 1.0, pos.y + 1.0));
+                                 if Self::pawn_take_check(grid_data, Vec2::new(pos.x - 1.0, pos.y + 1.0), piece.color).1 {
+                                     rem_vec.push(Vec2::new(pos.x - 1.0, pos.y));
+                                 }
+                            }
+                            if Self::check_boundaries(grid_data, Vec2::new(pos.x + 1.0, pos.y + 1.0)) && Self::pawn_take_check(grid_data, Vec2::new(pos.x + 1.0, pos.y + 1.0), piece.color).0 {
+                                 pos_vec.push(Vec2::new(pos.x + 1.0, pos.y + 1.0));
+                                 if Self::pawn_take_check(grid_data, Vec2::new(pos.x + 1.0, pos.y + 1.0), piece.color).1 {
+                                     rem_vec.push(Vec2::new(pos.x + 1.0, pos.y));
+                                 }
+                            }
                         }
                     }               
                 }
             }
     
-            return pos_vec;
+            return (pos_vec, rem_vec);
         }
         else {
-            return Vec::new();
+            return (Vec::new(), Vec::new());
         }
     }
 
@@ -191,5 +212,34 @@ impl Logic {
         }
 
         return is_in_check;
+    }
+
+    fn pawn_take_check(grid_data: [[Option<Piece>; 8]; 8], pos: Vec2, color: PieceColor) -> (bool, bool) { // two bools, first is take, second is en pessant
+        if let Some(piece) = grid_data[pos.y as usize][pos.x as usize] {
+            if color != piece.color {
+                return (true, false);
+            } else {
+                return (false, false);
+            }
+        } else {
+            if let Some(piece) = grid_data[(pos.y + 1.0) as usize][pos.x as usize] {
+                if piece.kind == PieceKind::Pawn {
+                     if color == PieceColor::White && piece.color == PieceColor::Black {
+                        if pos.y == 2.0 {
+                            return (true, true);
+                        }
+                    }
+                }
+            } else if let Some(piece) = grid_data[(pos.y - 1.0) as usize][pos.x as usize] {
+                if piece.kind == PieceKind::Pawn {
+                    if color == PieceColor::Black && piece.color == PieceColor::White {
+                        if pos.y == 5.0 {
+                            return (true, true);
+                        }
+                    }
+                }
+            }
+            return (false, false);
+        }
     }
 }
